@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mapping the Time — Teacher Navigator</title>
+<style>
+:root{
+  --brand-slate:#556385;
+  --brand-blue:#7B9BC0;
+  --brand-accent:#187A78;
+  --brand-accent-soft:#E9F5F3;
+  --brand-blue-soft:#EEF4FA;
+  --brand-slate-soft:#F3F5F8;
+  --ink:#26354F;
+  --muted:#6D7788;
+  --line:#DDE4EC;
+  --soft:#F7F9FC;
+  --white:#FFFFFF;
+  --good:#3F7E6B;
+  --warn:#9A6A28;
+  --shadow:0 14px 36px rgba(69,83,113,.10);
+  --navy:var(--brand-slate);
+  --blue:var(--brand-blue);
+  --cyan:#90B8D4;
+  --teal:#7FAFA7;
+  --violet:#8990B4;
+  --magenta:#C8798C;
+  --orange:#DFA071;
+  --yellow:#E8C987;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);
+background:
+linear-gradient(180deg,#FBFCFE 0%,#F6F8FB 52%,#FFFFFF 100%);
+line-height:1.5}
+button,a{font:inherit} button{cursor:pointer}
+.shell{min-height:100vh}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid rgba(219,230,238,.85)}
+.topbar-inner{max-width:1220px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:18px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0;cursor:pointer}
+.brand img{display:block;height:34px;width:auto;max-width:190px;object-fit:contain}
+.brand-title{font-weight:800;color:var(--brand-slate);font-size:14px;line-height:1.15}
+.brand-sub{font-size:11px;color:var(--muted);white-space:nowrap;margin-top:2px}
+.nav-actions{display:flex;align-items:center;gap:8px}
+.btn{border:0;border-radius:999px;padding:11px 16px;font-weight:800;transition:.2s ease;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--brand-accent);color:#fff;box-shadow:0 8px 20px rgba(24,122,120,.18)}
+.btn-secondary{background:#fff;color:var(--brand-slate);border:1px solid var(--line)}
+.btn-ghost{background:transparent;color:var(--brand-slate)}
+.btn-small{padding:8px 12px;font-size:13px}
+main{max-width:1220px;margin:auto;padding:28px 20px 70px}
+.screen{display:none;animation:fade .26s ease}.screen.active{display:block}
+@keyframes fade{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{padding:46px 0 24px;display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center}
+.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:7px 11px;border-radius:999px;background:var(--brand-blue-soft);color:var(--brand-slate);font-weight:800;font-size:13px}
+h1{font-size:clamp(42px,6vw,76px);line-height:.98;letter-spacing:-.055em;margin:16px 0 18px;color:var(--brand-slate)}
+h2{font-size:clamp(28px,4vw,46px);line-height:1.05;letter-spacing:-.04em;margin:0 0 12px;color:var(--brand-slate)}
+h3{color:var(--brand-slate);margin:0 0 8px}
+.lead{font-size:clamp(18px,2.1vw,23px);color:#50677c;max-width:760px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}
+.hero-card{background:#fff;border:1px solid var(--line);border-radius:30px;padding:24px;box-shadow:var(--shadow)}
+.cycle{display:grid;gap:10px}
+.cycle-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;background:var(--soft);font-weight:800}
+.num{width:30px;height:30px;border-radius:10px;color:#fff;display:grid;place-items:center;font-size:13px;background:var(--brand-slate)}
+.fact-row{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}
+.pill{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#52697d;font-size:13px;font-weight:800}
+.section-head{margin:28px 0 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.section-copy{max-width:780px;color:var(--muted);font-size:17px}
+.journey{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;align-items:stretch;margin:26px 0}
+.jstep{position:relative;border:1px solid var(--line);background:#fff;border-radius:22px;padding:18px 14px;min-height:156px;box-shadow:0 8px 22px rgba(18,59,99,.06);transition:.2s ease}
+.jstep:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.jstep .ico{font-size:24px}.jstep strong{display:block;margin:10px 0 4px;color:var(--navy)}
+.jstep p{margin:0;color:var(--muted);font-size:13px}
+.keyidea{background:linear-gradient(135deg,var(--brand-blue-soft),#FFF7F7);border:1px solid var(--line);border-radius:22px;padding:20px 22px;margin:26px 0;font-weight:750}
+.cards-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.path-card{background:#fff;border:1px solid var(--line);border-radius:28px;padding:24px;box-shadow:0 10px 28px rgba(18,59,99,.07);position:relative;overflow:hidden}
+.path-card:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--brand-blue),var(--brand-accent))}
+.path-title{font-size:28px;font-weight:900;color:var(--navy);letter-spacing:-.03em}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.mini-map{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:18px 0}
+.map-node{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:8px 10px;font-weight:900;font-size:12px;color:var(--navy)}
+.arr{color:#9bb0c1;font-weight:900}
+.quiz-wrap{max-width:820px;margin:28px auto}
+.progress-track{height:8px;background:#e6eef4;border-radius:999px;overflow:hidden;margin-bottom:18px}.progress-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:.25s}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:28px;padding:28px;box-shadow:var(--shadow)}
+.qnum{font-size:13px;font-weight:900;color:var(--violet);text-transform:uppercase;letter-spacing:.08em}
+.options{display:grid;gap:10px;margin-top:20px}
+.option{border:1px solid var(--line);border-radius:18px;padding:15px 16px;background:#fff;text-align:left;color:var(--ink);font-weight:750}
+.option:hover,.option.selected{border-color:var(--blue);background:#eef6fc}
+.result{background:linear-gradient(135deg,#eef8fb,#faf4fb);border:1px solid var(--line);border-radius:30px;padding:28px}
+.reason-tags{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 20px}
+.reason{background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-size:13px;font-weight:800}
+.map-head{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:22px}
+.pathway-map{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;align-items:stretch}
+.pathway-map.modular{grid-template-columns:repeat(3,1fr)}
+.part-card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:18px;min-height:224px;display:flex;flex-direction:column;position:relative;transition:.2s;box-shadow:0 8px 22px rgba(18,59,99,.05)}
+.part-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.part-card.optional{border-style:dashed;background:#fbfcfd}
+.part-label{font-size:12px;font-weight:900;color:var(--violet);letter-spacing:.08em}
+.part-card h3{margin-top:5px;font-size:19px}
+.part-card p{color:var(--muted);font-size:13px;flex:1}
+.status-dot{position:absolute;right:14px;top:14px;width:11px;height:11px;border-radius:999px;background:#d8e3eb}
+.status-dot.explored{background:var(--cyan)} .status-dot.implemented{background:var(--good);box-shadow:0 0 0 4px rgba(46,139,114,.12)}
+.optional-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.detail-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:20px}
+.detail-main,.detail-side{background:#fff;border:1px solid var(--line);border-radius:28px;padding:25px;box-shadow:0 10px 28px rgba(18,59,99,.06)}
+.info-list{display:grid;gap:14px;margin:20px 0}
+.info{display:grid;grid-template-columns:38px 1fr;gap:11px;align-items:start}.info .iconbox{width:36px;height:36px;border-radius:12px;background:#eef6fb;display:grid;place-items:center}
+.info strong{display:block;color:var(--navy);font-size:13px;text-transform:uppercase;letter-spacing:.04em}.info p{margin:3px 0 0;color:#50677c}
+.route-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.route-card{border:1px solid var(--line);border-radius:22px;padding:17px;background:#fff;position:relative}
+.route-card.recommended{border-color:#f0bd59;background:#fffaf0}
+.badge{display:inline-flex;border-radius:999px;padding:5px 8px;font-size:11px;font-weight:900;background:#edf4f8;color:var(--navy)}
+.badge.star{background:#FFF4E7;color:#8B5D08}.badge.match{background:var(--brand-blue-soft);color:var(--brand-slate)}
+.route-card p{font-size:13px;color:var(--muted)}
+.route-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.assistant{margin-top:18px;padding:18px;border-radius:22px;background:#f5f9fc;border:1px solid var(--line)}
+.assistant-q{margin:14px 0}.assistant-q strong{display:block;margin-bottom:7px}
+.seg{display:flex;gap:7px;flex-wrap:wrap}.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 10px;font-weight:750;color:var(--ink)}.seg button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.resources{display:grid;gap:10px}
+.resgroup{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#fff}
+.reshead{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;background:#f8fafc;font-weight:900;color:var(--navy)}
+.resitems{display:grid}.res{padding:12px 15px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px}
+.resname{font-weight:760}.restype{font-size:12px;color:var(--muted)}
+.res a{white-space:nowrap}
+.notice{padding:14px 16px;border-radius:18px;background:#fff8e9;border:1px solid #f3d28a;color:#6f5422;font-size:13px}
+.progress-panel{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.progress-card{background:#fff;border:1px solid var(--line);border-radius:26px;padding:22px}
+.prog-item{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:12px 0;border-bottom:1px solid var(--line)}.prog-item:last-child{border-bottom:0}
+.checks{display:flex;gap:7px}.check{font-size:12px;padding:6px 8px;border-radius:999px;background:#eef3f6;color:#6f8293;font-weight:800}.check.on{background:#e8f7f3;color:#246d5c}
+.footer{margin-top:55px;border-top:1px solid var(--line);padding:20px 0;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.mobile-only{display:none}
+@media(max-width:980px){
+ .hero{grid-template-columns:1fr}.journey{grid-template-columns:repeat(3,1fr)} .pathway-map{grid-template-columns:repeat(2,1fr)} .pathway-map.modular{grid-template-columns:repeat(2,1fr)} .detail-grid{grid-template-columns:1fr}.route-grid{grid-template-columns:1fr}.progress-panel{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+ main{padding:18px 14px 55px}.topbar-inner{padding:10px 14px}.brand-sub{display:none}.nav-actions .label{display:none}.hero{padding-top:24px}.hero-card{border-radius:24px}.journey{grid-template-columns:1fr 1fr}.cards-2{grid-template-columns:1fr}.pathway-map,.pathway-map.modular{grid-template-columns:1fr}.optional-row{grid-template-columns:1fr}.map-head{display:block}.route-grid{grid-template-columns:1fr}.detail-main,.detail-side,.qcard{padding:20px}.res{align-items:flex-start;flex-direction:column}.res a{width:100%}.mobile-only{display:inline-flex}
+}
+
+.chatbot-motif{position:relative;min-height:330px;background:#fff;border:1px solid var(--line);border-radius:30px;padding:28px;box-shadow:var(--shadow);overflow:hidden}
+.chatbot-motif:before,.chatbot-motif:after{content:"";position:absolute;border-radius:50%;filter:blur(0)}
+.chatbot-motif:before{width:180px;height:180px;background:rgba(123,155,192,.12);right:-55px;top:-55px}
+.chatbot-motif:after{width:150px;height:150px;background:rgba(24,122,120,.09);left:-50px;bottom:-55px}
+.chat-bubble{position:relative;z-index:1;border:1px solid var(--line);background:#fff;border-radius:22px;padding:16px 18px;max-width:78%;margin:16px 0;box-shadow:0 8px 20px rgba(69,83,113,.06)}
+.chat-bubble.teacher{margin-left:auto;background:var(--brand-blue-soft)}
+.chat-bubble.ai{margin-right:auto;border-left:4px solid var(--brand-accent)}
+.chat-label{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:900;color:var(--muted);margin-bottom:4px}
+.flow-dots{display:flex;align-items:center;gap:7px;margin-top:20px;position:relative;z-index:1}
+.flow-dots span{width:11px;height:11px;border-radius:50%;background:var(--brand-blue)}
+.flow-dots span:nth-child(2){background:var(--brand-accent)}
+.flow-dots span:nth-child(3){background:var(--brand-slate)}
+.public-footer{margin-top:58px;padding:28px 0 10px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end}
+.footer-main{max-width:760px}
+.footer-brandline{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.footer-brandline img{height:28px;width:auto}
+.footer-note{font-size:12px;color:var(--muted);line-height:1.55}
+.footer-project{font-size:12px;color:var(--muted);text-align:right}
+@media(max-width:680px){
+ .public-footer{grid-template-columns:1fr}
+ .footer-project{text-align:left}
+ .brand img{height:30px;max-width:150px}
+}
+
+
+:focus-visible{outline:3px solid rgba(24,122,120,.38);outline-offset:3px}
+
+
+.breadcrumbs{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:4px 0 16px;color:var(--muted);font-size:13px;font-weight:750}
+.breadcrumbs button{border:0;background:transparent;color:var(--brand-slate);padding:0;cursor:pointer;font-weight:850}
+.breadcrumbs .sep{color:#AAB4C1}
+.need-box{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px 20px;margin:18px 0}
+.need-title{font-weight:900;color:var(--brand-slate);margin-bottom:10px}
+.need-list{display:flex;gap:9px;flex-wrap:wrap}
+.need-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border-radius:999px;background:var(--brand-slate-soft);border:1px solid var(--line);font-size:13px;font-weight:800;color:var(--brand-slate)}
+.prep-box{background:var(--brand-blue-soft);border:1px solid #D9E6F2;border-radius:22px;padding:18px 20px;margin:18px 0}
+.prep-box h3{font-size:17px;margin-bottom:8px}
+.prep-box ul{margin:8px 0 0 19px;padding:0;color:#506177}
+.prep-box li{margin:5px 0}
+.resgroup.collapsible .reshead{cursor:pointer;user-select:none}
+.resgroup.collapsible .reshead:hover{background:#F1F5F8}
+.collapse-icon{transition:transform .2s ease;font-size:14px}
+.resgroup.collapsible.open .collapse-icon{transform:rotate(180deg)}
+.resgroup.collapsible:not(.open) .resitems{display:none}
+.materials-intro{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.material-mini{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px}
+.material-mini strong{display:block;color:var(--brand-slate);margin-bottom:5px}
+.material-mini p{margin:0;color:var(--muted);font-size:13px}
+@media(max-width:680px){.materials-intro{grid-template-columns:1fr}}
+
+
+.resbody{min-width:0;flex:1}
+.resdesc{font-size:13px;line-height:1.48;color:#5c6b7c;margin-top:5px;max-width:880px}
+.resmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.resrole{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;background:#f3f6f9;border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--brand-slate)}
+.restype{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;background:var(--brand-blue-soft);border:1px solid #dce8f2;font-size:11px;font-weight:800;color:var(--brand-slate)}
+.res{padding:15px 16px;align-items:flex-start}
+.res a{margin-top:2px}
+@media(max-width:680px){.resdesc{font-size:13px}.resmeta{gap:6px}}
+
+.cards-2:has(.path-card:nth-child(3)){grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+#home .hero-card{background:linear-gradient(150deg,#fff 15%,var(--brand-accent-soft) 100%);border-top:4px solid var(--brand-accent)}
+#home .cycle-item{background:#fff}
+#home .cycle-item .num{background:var(--brand-accent)}
+.path-card:hover,.jstep:hover{border-color:var(--brand-accent)}
+.result .eyebrow{background:var(--brand-accent-soft);color:#125d5b}
+.handover{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.handover>div,.odyssey-prep{border:1px solid var(--line);border-radius:18px;background:var(--brand-accent-soft);padding:16px}
+.handover p{margin:0}
+.odyssey-prep{margin:20px 0}
+.odyssey-prep summary{font-weight:800;cursor:pointer;color:#125d5b}
+.odyssey-prep .handover>div{background:white}
+@media(max-width:660px){.handover{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+ <div class="topbar-inner">
+   <div class="brand" onclick="go('home')" role="button" tabindex="0" aria-label="Go to Mapping the Time home">
+     <img src="data:image/png;base64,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OsSM48c0vWNwFpznJ5xqdg+n7oNIYgBEoq9DruyH6+5v5zgL5s225dA7d0t1jqHMPIohD/isNReRkMy2X1o8u2YXdOAoeiPywbzh/7FhkdA7V5UYa0ZdC1xjP9yPgxLtcg5EMVoCUQk+ET/C9I5+sPeKdBU3QT6fFukqB0XSDEq0joYRIiFw54oXzoCOtRQckBDU8S6s26zDZXU7o32NqNstLB3UvbjVF90DdewRiytwnZDtCMx1m78LZewQnKQxrdwfw1VVbWZ3ZFQbGRMQu7IHGn4E+VdDHu9A+xhgz2kw0Ui9mS7t/NOuAYUR08G1x8FJ22fxRJ6ANjIjAZGgkDvxRQM8+xOs92+6BCrCApsv+pDZE3jD5G7+B76xzewO/APsFas/5C/3hTULa58ZXrmCEQHvev5i67omucndVDSW2VzNhfjeaOGwUSzCB/WgAuMzGNDpPwCVKghlv21OnUPqPDzBtyAqaQGvxM/7YkvN/sgty5PrrUUrH47f82sbLy13B2Ri55WyMk9zMQjNLXztNjZMhdy54YUzsGKbXI0lmenTzbKuuXgReI7CYQx8LuKAWv2D3UXcL9uKFJcnhN1bcY+fYrX9WklphRy82KJ0k5Q6iqGznCGZv+qbRZqKKwpVFZdhZ8cyzJH581edMmt2xRX5qsqrZpUu+2W65av4q6Dcn06dmr5h3kjgfp2IW3Hn60YfP5ZJIC1GOf+cpfhWe1HRLz/jDts+leyqLo5jq1jUav7UQm3Ff+F5ZOaRr4Nz09gvlU6R4sv4x0WyYOVphXOcovmAyF1VrKu6BB/+hG8hr0C7/PxCzbKrM9OhFWr5K/P/Uvb1mVzFRflq59RZpZW/SDd8R0ahquoyjuPPnqVxXoF/j07jnFpQWnFhIiFe/xDc1hvfiQ6d/m3W2uhqizvUiPV4RN0GA8/7bbMn9CIuT+f90QqTOyCx3Bf6IS7jFrIaxYLHIG9fQ9Y6WgZ11OoK5/OezaNeWZsdbONbv2FyNU8DR24JTmxDP9FsdgffBvF6P/0aoI2+A9exFSKIx2y+mMPiDSgX0Xuu/y3Jw3dOLPI+eRbOOeBP/Bv/n/z486cewl2IUk7H/WnwHFKG3hmuwBCSEcQXDuz0Fzy2+bTMus2eUaj/YtRtbJ8r8RrAuUu/hjs3vHYG7vOGzqOQlCAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiCILx5Tpvx/ijrqRrfDxBAAAAAASUVORK5CYII=" alt="GenSTEAMers">
+     <div><div class="brand-title">Mapping the Time</div><div class="brand-sub">Teacher Navigator</div></div>
+   </div>
+   <div class="nav-actions">
+     <button class="btn btn-ghost btn-small" onclick="go('pathways')"><span>↔</span><span class="label">Pathways</span></button>
+   </div>
+ </div>
+</header>
+<main>
+<section id="home" class="screen active"></section>
+<section id="discover" class="screen"></section>
+<section id="pathways" class="screen"></section>
+<section id="chooser" class="screen"></section>
+<section id="pathmap" class="screen"></section>
+<section id="detail" class="screen"></section>
+<section id="routes" class="screen"></section>
+<section id="materials" class="screen"></section>
+<footer class="public-footer">
+ <div class="footer-main">
+  <div class="footer-brandline"><img src="data:image/png;base64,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OsSM48c0vWNwFpznJ5xqdg+n7oNIYgBEoq9DruyH6+5v5zgL5s225dA7d0t1jqHMPIohD/isNReRkMy2X1o8u2YXdOAoeiPywbzh/7FhkdA7V5UYa0ZdC1xjP9yPgxLtcg5EMVoCUQk+ET/C9I5+sPeKdBU3QT6fFukqB0XSDEq0joYRIiFw54oXzoCOtRQckBDU8S6s26zDZXU7o32NqNstLB3UvbjVF90DdewRiytwnZDtCMx1m78LZewQnKQxrdwfw1VVbWZ3ZFQbGRMQu7IHGn4E+VdDHu9A+xhgz2kw0Ui9mS7t/NOuAYUR08G1x8FJ22fxRJ6ANjIjAZGgkDvxRQM8+xOs92+6BCrCApsv+pDZE3jD5G7+B76xzewO/APsFas/5C/3hTULa58ZXrmCEQHvev5i67omucndVDSW2VzNhfjeaOGwUSzCB/WgAuMzGNDpPwCVKghlv21OnUPqPDzBtyAqaQGvxM/7YkvN/sgty5PrrUUrH47f82sbLy13B2Ri55WyMk9zMQjNLXztNjZMhdy54YUzsGKbXI0lmenTzbKuuXgReI7CYQx8LuKAWv2D3UXcL9uKFJcnhN1bcY+fYrX9WklphRy82KJ0k5Q6iqGznCGZv+qbRZqKKwpVFZdhZ8cyzJH581edMmt2xRX5qsqrZpUu+2W65av4q6Dcn06dmr5h3kjgfp2IW3Hn60YfP5ZJIC1GOf+cpfhWe1HRLz/jDts+leyqLo5jq1jUav7UQm3Ff+F5ZOaRr4Nz09gvlU6R4sv4x0WyYOVphXOcovmAyF1VrKu6BB/+hG8hr0C7/PxCzbKrM9OhFWr5K/P/Uvb1mVzFRflq59RZpZW/SDd8R0ahquoyjuPPnqVxXoF/j07jnFpQWnFhIiFe/xDc1hvfiQ6d/m3W2uhqizvUiPV4RN0GA8/7bbMn9CIuT+f90QqTOyCx3Bf6IS7jFrIaxYLHIG9fQ9Y6WgZ11OoK5/OezaNeWZsdbONbv2FyNU8DR24JTmxDP9FsdgffBvF6P/0aoI2+A9exFSKIx2y+mMPiDSgX0Xuu/y3Jw3dOLPI+eRbOOeBP/Bv/n/z486cewl2IUk7H/WnwHFKG3hmuwBCSEcQXDuz0Fzy2+bTMus2eUaj/YtRtbJ8r8RrAuUu/hjs3vHYG7vOGzqOQlCAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiAIgiCILx5Tpvx/ijrqRrfDxBAAAAAASUVORK5CYII=" alt="GenSTEAMers"><strong>Mapping the Time</strong></div>
+  <div class="footer-note">
+   Mapping the Time is a GenSTEAMers learning project developed within WP3. Views and opinions expressed are those of the author(s) only and do not necessarily reflect those of the European Union or Leargas. Neither the European Union nor the granting authority can be held responsible for them.
+  </div>
+ </div>
+ <div class="footer-project">
+   Project No. 2025-1-PL01-KA220-SCH-13CB569C<br>
+   <a class="btn btn-ghost btn-small" href="resources/MappingTime_Project_Overview.docx" target="_blank" rel="noopener">Project Overview</a>
+ </div>
+</footer>
+</main>
+</div>
+<script>
+const DATA = {"modular":{"title":"Modular Pathway","subtitle":"3 CORE modules + 2 optional extensions","duration":"3 sessions + optional logging","fit":"A compact sequence ending in a verified Data Story.","items":[{"id":"core1","label":"CORE 1","title":"Collecting and Calculating Journey Data","duration":"50 min + optional logging","goal":"Create a reliable Fact File and calculate a human baseline.","students":"Record anonymised journeys or use the fictional Fact File. Calculate mean, median and range for duration and distance by hand.","genai":"None during data collection and calculation.","output":"Clean Fact File, six manual statistics and one observation.","optional":false,"routes":[],"resources":{"common":[["CORE 1 Teacher Guide","resources/modular/MappingTheTime_TeacherGuide_Modular_CORE1.pdf","teacher"],["Student worksheets","resources/modular/MappingTheTime_CORE1_Student_Worksheets.pdf","student"]],"support":[["Modular Pathway Teacher Index","resources/modular/00_Modular_Pathway_Index.pdf","support"]]}},{"id":"core2","label":"CORE 2","title":"Mapping and Cross-Checking with GenAI","duration":"50 min","goal":"Verify a graph and summary against the human baseline.","students":"Predict an assumption, analyse an anonymised dataset with an approved tool or use the simulated output, then check values, labels, scale and claims.","genai":"Data visualisation assistant or supplied simulated output.","output":"One verified graph and an AI verification record.","optional":false,"routes":[{"id":"A","name":"School-approved GenAI","desc":"Use an approved tool to produce an output for students to check against their evidence.","status":"Requires approval and a pre-tested tool","device":"digital","approval":true},{"id":"B","name":"Supplied practice output","desc":"Use the provided response so students can practise the same verification without live GenAI.","status":"Ready-to-use alternative","device":"none","approval":false}],"resources":{"common":[["CORE 2 Teacher Guide","resources/modular/MappingTheTime_TeacherGuide_Modular_CORE2.pdf","teacher"],["Student worksheets","resources/modular/MappingTheTime_CORE2_Student_Worksheets.pdf","student"]],"support":[["Modular Pathway Teacher Index","resources/modular/00_Modular_Pathway_Index.pdf","support"]],"A":[],"B":[["Simulated output · page 3","resources/modular/MappingTheTime_CORE2_Student_Worksheets.pdf","route"]]}},{"id":"core3","label":"CORE 3","title":"Presenting Your Data Story","duration":"30–40 min","goal":"Communicate a concise, evidence-based Data Story.","students":"Present the verified graph, explain the statistics in plain language and support a conclusion with exact figures. State one limitation.","genai":"None. Students compose and present their own work.","output":"Short talk, written summary, poster or slide with verified evidence.","optional":false,"routes":[],"resources":{"common":[["CORE 3 Teacher Guide","resources/modular/MappingTheTime_TeacherGuide_Modular_CORE3.pdf","teacher"],["Student worksheet","resources/modular/MappingTheTime_CORE3_Student_Worksheet.pdf","student"]],"support":[["Modular Pathway Teacher Index","resources/modular/00_Modular_Pathway_Index.pdf","support"]]}},{"id":"opta","label":"OPT A","title":"Creating Your Time-Map","duration":"45 min · after CORE 3","goal":"Represent verified journey times through a visible mapping rule.","students":"Use verified values and a consistent scale to create a personalised Time-Map. Explain one design choice using data.","genai":"Optional creative consultation.","output":"Personalised Time-Map with a scale or rule and rationale.","optional":true,"routes":[],"resources":{"common":[["OPT A Teacher Guide","resources/modular/MappingTheTime_TeacherGuide_Modular_OPTA.pdf","teacher"]],"support":[["Modular Pathway Teacher Index","resources/modular/00_Modular_Pathway_Index.pdf","support"]]}},{"id":"optb","label":"OPT B","title":"Hidden Time-Geography of the City","duration":"45 min · after OPT A","goal":"Combine the Time-Maps into a coherent class display.","students":"Agree a legend, assemble the individual maps and compare journeys while preserving the underlying evidence.","genai":"None. Students curate the display.","output":"Collective Time-Map display with a shared legend.","optional":true,"routes":[],"resources":{"common":[["OPT B Teacher Guide","resources/modular/MappingTheTime_TeacherGuide_Modular_OPTB.pdf","teacher"]],"support":[["Modular Pathway Teacher Index","resources/modular/00_Modular_Pathway_Index.pdf","support"]]}}]},"full":{"title":"Full Pathway","subtitle":"5 connected Parts","duration":"5 sessions + 1 week of preparation","fit":"A deeper sequence with scenario evaluation, a Time-Map and a class exhibition.","items":[{"id":"part1","label":"PART 1","title":"Recording Your Journey","duration":"1 week of preparation + 50 min","goal":"Build a clean Fact File and manual baseline.","students":"Log journeys in advance or use the supplied fictional dataset. Calculate mean, median and range and record a first observation.","genai":"None during data collection and calculation.","output":"Clean Fact File, manual statistics and one observation.","optional":false,"routes":[],"resources":{"common":[["Full Pathway Teacher Guide","resources/full/TeacherGuide_Mapping_the_Time_LLP_COMPLETED.pdf","teacher"],["PART 1 Student Worksheets","resources/full/01_Student_Worksheets.pdf","student"]],"support":[["Full Pathway Teacher Index","resources/full/00_Teacher_Index.pdf","support"],["Teacher Checks and Model Responses","resources/full/00_Teacher_Checks_and_Model_Responses.pdf","support"],["Sample Data and Worked Example","resources/full/Teacher_Sample_Data_and_Worked_Example.pdf","support"]]}},{"id":"part2","label":"PART 2","title":"Interrogating Data with GenAI","duration":"60 min","goal":"Audit a GenAI graph and summary using verified numbers.","students":"Predict an AI assumption, generate or use the supplied practice output, and check the figures, graph and claims against the Fact File.","genai":"Data mapping assistant or supplied practice output.","output":"Verified graph and AI Verification Record.","optional":false,"routes":[{"id":"A","name":"School-approved GenAI","desc":"Use an approved tool to produce an output for students to check against their evidence.","status":"Requires approval and a pre-tested tool","device":"digital","approval":true},{"id":"B","name":"Supplied practice output","desc":"Use the provided response so students can practise the same verification without live GenAI.","status":"Ready-to-use alternative","device":"none","approval":false}],"resources":{"common":[["Full Pathway Teacher Guide","resources/full/TeacherGuide_Mapping_the_Time_LLP_COMPLETED.pdf","teacher"],["PART 2 Student Worksheets","resources/full/02_Student_Worksheets.pdf","student"]],"support":[["Full Pathway Teacher Index","resources/full/00_Teacher_Index.pdf","support"],["Teacher Checks and Model Responses","resources/full/00_Teacher_Checks_and_Model_Responses.pdf","support"]],"A":[],"B":[["Practice AI Output","resources/full/02_Practice_AI_Output_Student.pdf","route"]]}},{"id":"part3","label":"PART 3","title":"Drawing Evidence-Based Conclusions","duration":"60 min","goal":"Use the verified evidence to draw and qualify conclusions.","students":"Write two conclusions with evidence and evaluate a what-if scenario against the dataset and its limitations.","genai":"Scenario generator. The teacher can supply the model response.","output":"Two evidence-based conclusions and one scenario evaluation.","optional":false,"routes":[],"resources":{"common":[["Full Pathway Teacher Guide","resources/full/TeacherGuide_Mapping_the_Time_LLP_COMPLETED.pdf","teacher"],["PART 3 Student Worksheets","resources/full/03_Student_Worksheets.pdf","student"]],"support":[["Full Pathway Teacher Index","resources/full/00_Teacher_Index.pdf","support"],["Teacher Checks and Model Responses","resources/full/00_Teacher_Checks_and_Model_Responses.pdf","support"]]}},{"id":"part4","label":"PART 4","title":"Creating a Time-Map","duration":"60 min","goal":"Translate verified journey durations into a meaningful visual form.","students":"Design a paper or digital Time-Map. Use a clear time scale or visual rule, justify design choices and agree conventions for the exhibition.","genai":"Optional design consultation.","output":"Time-Map with a scale or visual rule and design rationale.","optional":false,"routes":[],"resources":{"common":[["Full Pathway Teacher Guide","resources/full/TeacherGuide_Mapping_the_Time_LLP_COMPLETED.pdf","teacher"],["PART 4 Student Worksheets","resources/full/04_Student_Worksheets.pdf","student"]],"support":[["Full Pathway Teacher Index","resources/full/00_Teacher_Index.pdf","support"],["Teacher Checks and Model Responses","resources/full/00_Teacher_Checks_and_Model_Responses.pdf","support"]]}},{"id":"part5","label":"PART 5","title":"Presenting Your Data Story","duration":"60 min","goal":"Share the Data Story and evaluate how well the map communicates evidence.","students":"Present verified data, graph, conclusions and Time-Map rationale. Use peer feedback and write an individual reflection before the class exhibition.","genai":"Optional feedback on clarity after the evidence has been finalised.","output":"Final Data Story, peer review and individual reflection.","optional":false,"routes":[],"resources":{"common":[["Full Pathway Teacher Guide","resources/full/TeacherGuide_Mapping_the_Time_LLP_COMPLETED.pdf","teacher"],["PART 5 Student Worksheets","resources/full/05_Student_Worksheets.pdf","student"]],"support":[["Full Pathway Teacher Index","resources/full/00_Teacher_Index.pdf","support"],["Teacher Checks and Model Responses","resources/full/00_Teacher_Checks_and_Model_Responses.pdf","support"]]}}]},"odyssey":{"title":"The Odyssey","subtitle":"Special Edition · 5 Gates","duration":"105 min in the training format","fit":"A facilitated team experience using a shared fictional dataset and printable Gate kits.","items":[{"id":"gate1","label":"GATE I","title":"The Human Baseline","duration":"16 min of timed tasks","goal":"Establish what the journey records can support.","students":"Choose variables, check the records, reveal the master dataset and calculate a human baseline. Mark missing values explicitly.","genai":"None. The crew works from its records.","output":"Human baseline and a stated limitation.","optional":false,"routes":[],"resources":{"common":[["Odyssey Facilitator Slides","resources/odyssey/GenSTEAMers_ATHENS_FINAL_20_10_26.pptx","teacher"],["Mission Card","resources/odyssey/01_01_Gate_I_Mission_Card.pdf","student"],["Variable Cards","resources/odyssey/01_02_Gate_I_Variable_Cards.pdf","student"],["Evidence Mat","resources/odyssey/01_03_Gate_I_Evidence_Mat.pdf","student"],["Journey Log Cards","resources/odyssey/01_04_Gate_I_Journey_Log_Cards.pdf","student"],["Human Baseline Card","resources/odyssey/01_05_Gate_I_Human_Baseline_Card.pdf","student"],["Master Dataset A3 Participant Edition","resources/odyssey/01_06_Master_Dataset_A3_Participant_Edition.pdf","student"]],"support":[["Gate 1 Envelope Cover","resources/odyssey/Gate_1_-_Envelope_Cover.png","support"]]}},{"id":"gate2","label":"GATE II","title":"The Oracle","duration":"16 min of timed tasks","goal":"Audit AI claims against the fictional journey dataset.","students":"Ask a focused question, capture up to three testable claims and check each one against exact journey codes and values.","genai":"Generates claims for verification. A sample response is provided.","output":"Evidence Verdict with a defensible finding and one limitation.","optional":false,"routes":[{"id":"A","name":"School-approved GenAI","desc":"Use an approved tool to produce an output for students to check against their evidence.","status":"Requires approval and a pre-tested tool","device":"digital","approval":true},{"id":"B","name":"Supplied practice output","desc":"Use the provided response so students can practise the same verification without live GenAI.","status":"Ready-to-use alternative","device":"none","approval":false}],"resources":{"common":[["Odyssey Facilitator Slides","resources/odyssey/GenSTEAMers_ATHENS_FINAL_20_10_26.pptx","teacher"],["The Oracle Mission Card","resources/odyssey/02_01_Gate_II_The_Oracle_Mission_Card.pdf","student"],["Oracle Prompt Card","resources/odyssey/02_02_Gate_II_Oracle_Prompt_Card.pdf","student"],["Oracle Response Claim Tracker","resources/odyssey/02_03_Gate_II_Oracle_Response_Claim_Tracker.pdf","student"],["Evidence Verdict Card","resources/odyssey/02_04_Gate_II_Evidence_Verdict_Card.pdf","student"]],"support":[["Gate 2 Envelope Cover","resources/odyssey/Gate_2_-_Envelope_Cover.png","support"]],"A":[],"B":[["Oracle Sample Response","resources/odyssey/02_05_Gate_II_Oracle_Sample_Response_Emergency_Card.pdf","route"]]}},{"id":"gate3","label":"GATE III","title":"The Sirens","duration":"16 min of timed tasks","goal":"Distinguish recorded evidence from interpretation and unsupported cause.","students":"Select and test two Siren Claims using the Evidence Ladder, then write a defensible conclusion with exact records and values.","genai":"The crew evaluates the supplied claims.","output":"Defensible Conclusion Canvas with evidence and one limitation.","optional":false,"routes":[],"resources":{"common":[["Odyssey Facilitator Slides","resources/odyssey/GenSTEAMers_ATHENS_FINAL_20_10_26.pptx","teacher"],["The Sirens Mission Card","resources/odyssey/03_01_Gate_III_The_Sirens_Mission_Card.pdf","student"],["Siren Claim Cards Participant Edition","resources/odyssey/03_02_Siren_Claim_Cards_Participant_Edition_A4_Landscape__3_.pdf","student"],["Evidence Ladder","resources/odyssey/03_03_Gate_III_Evidence_Ladder_REVIEW__1_.pdf","student"],["Defensible Conclusion Canvas","resources/odyssey/03_04_Gate_III_Defensible_Conclusion_Canvas_REVIEW__1_.pdf","student"]],"support":[["Siren Claim Cards Facilitator Key","resources/odyssey/03_02_Gate_III_Siren_Claim_Cards_Facilitator_Key.pdf","support"],["Gate 3 Envelope Cover","resources/odyssey/Gate_3_-_Envelope_Cover.png","support"]]}},{"id":"gate4","label":"GATE IV","title":"Daedalus’ Workshop","duration":"19 min of timed tasks","goal":"Build a Time-Map that faithfully represents the evidence.","students":"Plot total and waiting times on the same scale, show the missing J09 value and check the evidence-based message.","genai":"The crew constructs and checks the map using the kit.","output":"Checked A3 Time-Map with a message grounded in the data.","optional":false,"routes":[],"resources":{"common":[["Odyssey Facilitator Slides","resources/odyssey/GenSTEAMers_ATHENS_FINAL_20_10_26.pptx","teacher"],["Daedalus Workshop Mission Card","resources/odyssey/04_01_Gate_IV_Daedalus_Workshop_Mission_Card.pdf","student"],["Time Map Construction Mat","resources/odyssey/04_02_Gate_IV_Time_Map_Construction_Mat_REVIEW__1___1_.pdf","student"],["Scale Legend Guide","resources/odyssey/04_03_Gate_IV_Scale_Legend_Guide_REVIEW__1_.pdf","student"],["Map Building Elements","resources/odyssey/04_04_Gate_IV_Map_Building_Elements_REVIEW__1_.pdf","student"]],"support":[["Gate 4 Envelope Cover","resources/odyssey/Gate_4_-_Envelope_Cover.png","support"]]}},{"id":"gate5","label":"GATE V","title":"Ithaca","duration":"13 min of timed tasks","goal":"Stress-test and refine the Time-Map for a new reader.","students":"Test two stages, check the scale and missing value, make one evidence-based revision and explain it in a Creator Statement.","genai":"The crew checks, revises and explains its own work.","output":"Revised map, revision log and Creator Statement.","optional":false,"routes":[],"resources":{"common":[["Odyssey Facilitator Slides","resources/odyssey/GenSTEAMers_ATHENS_FINAL_20_10_26.pptx","teacher"],["Ithaca Mission Card","resources/odyssey/05_01_Gate_V_Ithaca_Mission_Card_REVIEW__1_.pdf","student"],["Time Map Stress Test","resources/odyssey/05_02_Gate_V_Time_Map_Stress_Test_REVIEW__1_.pdf","student"],["Revision Decision Log","resources/odyssey/05_03_Gate_V_Revision_Decision_Log_REVIEW__1_.pdf","student"],["Creator Statement Card","resources/odyssey/05_04_Gate_V_Creator_Statement_Card_REVIEW__1_.pdf","student"]],"support":[["Gate 5 Envelope Cover","resources/odyssey/Gate_5_-_Envelope_Cover.png","support"]]}}]}};
+
+let currentPathway="modular";
+let currentItem=null;
+let chooserAnswers={};
+let routeAnswers={};
+let selectedRoutes={};
+
+const $=id=>document.getElementById(id);
+function go(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $(id).classList.add("active"); window.scrollTo({top:0,behavior:"smooth"});
+ if(id==="home") renderHome();
+ if(id==="discover") renderDiscover();
+ if(id==="pathways") renderPathways();
+}
+
+function breadcrumb(items){
+ return `<div class="breadcrumbs">${items.map((x,i)=>`${i?'<span class="sep">›</span>':''}${x.action?`<button onclick="${x.action}">${x.label}</button>`:`<span>${x.label}</span>`}`).join("")}</div>`;
+}
+function resourceGroupCollapsible(title,arr,open=false){
+ if(!arr||!arr.length)return "";
+ return `<div class="resgroup collapsible ${open?'open':''}">
+   <div class="reshead" onclick="this.parentElement.classList.toggle('open')">
+     <span>${title}</span><span><span style="margin-right:8px">${arr.length}</span><span class="collapse-icon">⌄</span></span>
+   </div>
+   <div class="resitems">${arr.map(resourceCard).join("")}</div>
+ </div>`;
+}
+function groupedResources(item,routeId){
+ const res=item.resources||{};
+ const common=res.common||[];
+ const support=res.support||[];
+ const selected=routeId?(res[routeId]||[]):[];
+ return {
+   startHere: common.filter(r=>r[2]==="teacher"),
+   students: common.filter(r=>r[2]==="student"),
+   routeMaterials:[...selected],
+   extras:[...common.filter(r=>r[2]!=="teacher"&&r[2]!=="student"),...support]
+ };
+}
+
+function renderHome(){
+ $("home").innerHTML=`
+ <div class="hero">
+  <div>
+   <span class="eyebrow">Teacher Navigator</span>
+   <h1>Mapping the Time<br><span style="font-size:.62em">Journeys in Data</span></h1>
+   <p class="lead">Turn journey times into evidence students can verify, explain and map.</p>
+   <div class="hero-actions">
+    <button class="btn btn-primary" onclick="go('discover')">Explore the project →</button>
+    
+   </div>
+   <div class="fact-row"><span class="pill">12–16 years</span><span class="pill">Pairs / small groups</span><span class="pill">Data literacy</span><span class="pill">Critical thinking</span><span class="pill">Creativity</span></div>
+  </div>
+  <div class="hero-card">
+   <h3>From journeys to evidence</h3>
+   <div class="cycle">
+    ${["Collect journey data","Calculate by hand","Interrogate AI outputs","Verify the evidence","Build a story or Time-Map","Present and reflect"].map((x,i)=>`<div class="cycle-item"><span class="num">${i+1}</span>${x}</div>`).join("")}
+   </div>
+  </div>
+ </div>`;
+}
+function renderDiscover(){
+ const steps=[["📋","Collect","Record journeys or use the supplied dataset."],["✏️","Calculate","Build a human baseline with mean, median and range."],["💬","Interrogate","Use an approved GenAI tool or a supplied practice output."],["🔎","Verify","Check values, visual choices and claims against the records."],["🗺️","Represent","Create a Data Story or turn verified journey times into a Time-Map."],["🎙️","Communicate","Present the evidence and explain its limitations."]];
+ $("discover").innerHTML=`
+ <div class="section-head"><div><h2>What happens in this project?</h2><p class="section-copy">Students analyse how travel time shapes their experience of place and turn verified data into a story they can defend.</p></div></div>
+ <div class="journey">${steps.map(x=>`<article class="jstep"><div class="ico">${x[0]}</div><strong>${x[1]}</strong><p>${x[2]}</p></article>`).join("")}</div>
+ <div class="keyidea"><strong>Key idea:</strong> Students calculate first and verify every AI output against their own evidence. Use only anonymised or fictional data in GenAI tools.</div>
+ <div class="hero-actions"><button class="btn btn-primary" onclick="go('pathways')">See how the project is organised →</button><a class="btn btn-secondary" href="resources/MappingTime_Project_Overview.docx" target="_blank" rel="noopener">Open full Project Overview</a></div>`;
+}
+function miniMap(path){
+ const labs=DATA[path].items.map(item=>(item.optional?"+ ":"")+item.label);
+ return `<div class="mini-map">${labs.map((x,i)=>`${i?'<span class="arr">→</span>':''}<span class="map-node">${x}</span>`).join("")}</div>`;
+}
+function renderPathways(){
+ $("pathways").innerHTML=`
+ <div class="section-head"><div><h2>Choose your pathway or special edition</h2><p class="section-copy">Compare the two classroom pathways or explore the facilitated Odyssey edition.</p></div></div>
+ <div class="cards-2">
+  ${["modular","full","odyssey"].map(k=>{let d=DATA[k];return `<article class="path-card"><div class="path-title">${d.title}</div><div class="meta"><span class="pill">${d.subtitle}</span><span class="pill">${d.duration}</span></div><p>${d.fit}</p>${miniMap(k)}<button class="btn btn-primary" onclick="openPath('${k}')">Explore ${d.title.replace(" Pathway","")}</button></article>`}).join("")}
+ </div>
+ <div class="keyidea"><strong>Not sure yet?</strong> Answer four short questions. The Navigator will suggest a pathway for your context — without locking you into it.</div>
+ <button class="btn btn-secondary" onclick="startChooser()">Help me choose →</button>`;
+}
+const qs=[
+ {q:"What are you planning?",opts:[["special","A facilitated Odyssey session with the Gate kit"],["classroom","A classroom project"],["unsure","I want to compare"]]},
+ {q:"How many classroom sessions can you allocate?",opts:[["short","About three sessions"],["long","About five sessions"],["unsure","Flexible or unsure"]]},
+ {q:"What should students produce?",opts:[["compact","A concise Data Story with verified evidence"],["deep","A Time-Map, extended Data Story and class exhibition"],["unsure","Either outcome"]]},
+ {q:"How much flexibility do you need?",opts:[["high","I may need to stop after the core sequence"],["low","I can reserve time for the full sequence"],["unsure","Unsure"]]}
+];
+let qi=0;
+function startChooser(){qi=0;chooserAnswers={};goRaw("chooser");renderQuestion()}
+function goRaw(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");window.scrollTo({top:0,behavior:"smooth"})}
+function renderQuestion(){
+ let x=qs[qi];
+ $("chooser").innerHTML=`<div class="quiz-wrap"><div class="progress-track"><div class="progress-fill" style="width:${((qi+1)/qs.length)*100}%"></div></div><div class="qcard"><div class="qnum">Question ${qi+1} of ${qs.length}</div><h2 style="font-size:34px;margin-top:8px">${x.q}</h2><div class="options">${x.opts.map(o=>`<button class="option" onclick="answerQ('${o[0]}')">${o[1]}</button>`).join("")}</div></div></div>`;
+}
+function answerQ(v){chooserAnswers[qi]=v;if(qi<qs.length-1){qi++;renderQuestion()}else renderChooserResult()}
+function calcPath(){
+ if(chooserAnswers[0]==="special")return {path:"odyssey",reasons:["Facilitated Gate-based session"]};
+ const scores={modular:0,full:0}, reasons=[];
+ const weights=[["short","long",3,"About three sessions","About five sessions"],["compact","deep",2,"Concise Data Story","Time-Map and exhibition"],["high","low",1,"Flexibility to stop after the cores","Time for the full sequence"]];
+ weights.forEach(([m,f,w,ml,fl],i)=>{if(chooserAnswers[i+1]===m){scores.modular+=w;reasons.push(ml)} if(chooserAnswers[i+1]===f){scores.full+=w;reasons.push(fl)}});
+ return {path:scores.modular>scores.full?"modular":scores.full>scores.modular?"full":null,reasons};
+}
+function renderChooserResult(){
+ let r=calcPath(), path=r.path;
+ if(!path){
+  $("chooser").innerHTML=`<div class="quiz-wrap result"><span class="eyebrow">Balanced fit</span><h2>Both classroom pathways could work well.</h2><p>Your answers do not strongly favour one pathway. Compare both maps and choose the level of depth that feels right.</p><div class="hero-actions"><button class="btn btn-primary" onclick="openPath('modular')">Explore Modular</button><button class="btn btn-secondary" onclick="openPath('full')">Explore Full</button></div></div>`;return;
+ }
+ let d=DATA[path];
+ $("chooser").innerHTML=`<div class="quiz-wrap result"><span class="eyebrow">Suggested for your context</span><h2>${d.title} may fit well.</h2><p>${d.fit}</p><div class="reason-tags">${r.reasons.map(x=>`<span class="reason">${x}</span>`).join("")}</div><div class="hero-actions"><button class="btn btn-primary" onclick="openPath('${path}')">Explore ${d.title}</button><button class="btn btn-secondary" onclick="go('pathways')">Compare both</button></div><p style="color:var(--muted);font-size:13px;margin-top:16px">This is guidance, not a requirement. You can return to the comparison at any time.</p></div>`;
+}
+function openPath(k){
+ currentPathway=k; goRaw("pathmap"); renderPathMap();
+}
+const HANDOVERS={
+ core1:["Choose a journey log or the fictional Fact File.","Bring the clean Fact File, manual statistics and first observation to CORE 2."],
+ core2:["Bring the CORE 1 Fact File and manual statistics.","Save the verified graph and verification record for CORE 3."],
+ core3:["Bring the verified graph and figures from CORE 2.","Keep the Data Story. If extending the project, reuse the verified journey times in OPT A."],
+ opta:["Bring the verified journey times used in the Data Story.","Keep the finished Time-Map and its scale or rule for OPT B."],
+ optb:["Collect the Time-Maps from OPT A and compare their legends and scales.","Display the maps with a shared legend and retain the evidence behind each map."],
+ part1:["Brief students before the logging week or prepare the fictional sample dataset.","Carry the clean Fact File, manual statistics and first observation into Part 2."],
+ part2:["Bring the Part 1 Fact File and manual statistics. Prepare an approved tool or the supplied practice output.","Save the verified graph and AI Verification Record for Part 3."],
+ part3:["Bring the verified graph, AI Verification Record and underlying figures from Part 2.","Carry the supported conclusions and verified journey times into Part 4."],
+ part4:["Bring verified journey times and the conclusions from Part 3. Prepare drawing materials or a digital workspace.","Keep the Time-Map, scale or visual rule and design rationale for Part 5."],
+ part5:["Bring the Fact File, verified graph, conclusions and Time-Map with its rationale.","Collect the Data Story, peer feedback and individual reflection for the class exhibition."],
+ gate1:["Prepare the Gate I cards and Master Dataset. Reveal the dataset at the point indicated in the slides.","Keep the human baseline and one limitation for Gate II."],
+ gate2:["Bring the human baseline and Master Dataset. Prepare a school-approved tool or the supplied sample response.","Keep the Evidence Verdict and exact journey codes and values for Gate III."],
+ gate3:["Bring the verdict and journey records. Give teams the participant claim cards and keep the facilitator key at hand.","Carry one defensible conclusion with supporting records and one limitation into Gate IV."],
+ gate4:["Bring the Gate III conclusion and Master Dataset. Prepare the A3 construction mat and scale guide.","Hand the checked Time-Map to Gate V with its claim and supporting records."],
+ gate5:["Bring the checked Time-Map and Master Dataset for the stress test.","Keep the revised Time-Map, revision decision log and Creator Statement for the final reflection."]
+};
+function stageHandover(item){
+ const [before,after]=HANDOVERS[item.id];
+ return `<div class="handover"><div><h3>What you need to start</h3><p>${before}</p></div><div><h3>What to keep</h3><p>${after}</p></div></div>`;
+}
+function odysseyPreparation(){
+ const [slides]=DATA.odyssey.items[0].resources.common;
+ return `<details class="odyssey-prep" open><summary>Before you start</summary>
+ <p>Allow about 105 minutes for the training format, including the opening, five Gates and final reflection. Organise participants into crews and keep the evidence from each Gate for the next.</p>
+ <div class="handover"><div><h3>Prepare for each crew</h3><ul><li>Print the Gate cards and activity sheets listed on each Gate page.</li><li>Print the Master Dataset and Time-Map construction mat in A3. Use the envelope covers if distributing each Gate as a kit.</li></ul></div>
+ <div><h3>Keep with the facilitator</h3><ul><li>Use the slides to pace the Gates, cue the dataset reveal and lead the final reflection.</li><li>Keep the Gate III facilitator key separate. Have the Gate II sample Oracle response ready if live GenAI is unavailable.</li></ul></div></div>
+ <a class="btn btn-secondary btn-small" href="${encodeURI(slides[1])}" target="_blank" rel="noopener">Open facilitator slides</a></details>`;
+}
+function renderPathMap(){
+ let d=DATA[currentPathway];
+ let core=d.items.filter(x=>!x.optional), opt=d.items.filter(x=>x.optional);
+ $("pathmap").innerHTML=`
+ ${breadcrumb([{label:"Mapping the Time",action:"go(\'home\')"},{label:"Pathways",action:"go(\'pathways\')"},{label:d.title}])}<div class="map-head"><div><span class="eyebrow">${d.duration}</span><h2 style="margin-top:12px">${d.title}</h2><p class="section-copy">${d.fit}</p></div><div class="hero-actions"><button class="btn btn-secondary btn-small" onclick="startChooser()">Re-check my fit</button><button class="btn btn-ghost btn-small" onclick="go('pathways')">Switch pathway</button></div></div>
+ ${currentPathway==="odyssey"?odysseyPreparation():""}<div class="pathway-map ${currentPathway==='modular'?'modular':''}">${core.map(item=>partCard(item)).join("")}</div>
+ ${opt.length?`<div class="section-head" style="margin-top:28px"><div><h3>Optional extensions</h3><p class="section-copy">Add these only when useful for your group and available time.</p></div></div><div class="optional-row">${opt.map(item=>partCard(item,true)).join("")}</div>`:""}
+ <div class="keyidea"><strong>How to use this map:</strong> Open one Part or CORE at a time. First understand its goal and student activity. Then open the materials and compare implementation options where the stage offers them.</div>`;
+}
+function partCard(item,optional=false){
+ return `<article class="part-card ${optional?'optional':''}" onclick="openItem('${item.id}')"><span class="part-label">${item.label}${optional?" · OPTIONAL":""}</span><h3>${item.title}</h3><div class="meta"><span class="pill">${item.duration}</span></div><p>${item.goal}</p><button class="btn btn-secondary btn-small">Explore →</button></article>`;
+}
+function getItem(id){return DATA[currentPathway].items.find(x=>x.id===id)}
+function openItem(id){
+ currentItem=getItem(id); goRaw("detail"); renderDetail();
+}
+function renderDetail(){
+ let x=currentItem, hasRoutes=!!x.routes?.length, groups=groupedResources(x,null);
+ $("detail").innerHTML=`
+ ${breadcrumb([{label:"Mapping the Time",action:"go('home')"},{label:DATA[currentPathway].title,action:`openPath('${currentPathway}')`},{label:x.label}])}<div class="map-head"><div><span class="eyebrow">${x.label}</span><h2 style="margin-top:12px">${x.title}</h2><p class="section-copy">${x.goal}</p></div><button class="btn btn-ghost btn-small" onclick="openPath('${currentPathway}')">← Back to pathway</button></div>
+ ${stageHandover(x)}<div class="detail-grid">
+  <div class="detail-main">
+   <h3>At a glance</h3>
+   <div class="info-list">
+    <div class="info"><div class="iconbox">⏱</div><div><strong>Duration</strong><p>${x.duration}</p></div></div>
+    <div class="info"><div class="iconbox">🎯</div><div><strong>Goal</strong><p>${x.goal}</p></div></div>
+    <div class="info"><div class="iconbox">👥</div><div><strong>What students do</strong><p>${x.students}</p></div></div>
+    <div class="info"><div class="iconbox">🤖</div><div><strong>GenAI role</strong><p>${x.genai}</p></div></div>
+    <div class="info"><div class="iconbox">📌</div><div><strong>Key output</strong><p>${x.output}</p></div></div>
+   </div>
+  </div>
+  <div class="detail-side">
+   <div class="prep-box">
+    <h3>Before the lesson</h3>
+    <ul>
+      <li>${hasRoutes?'Review the Teacher Guide and the common materials shown below.':'Review the educator material for this stage.'}</li>
+      <li>${hasRoutes?'Then compare the implementation routes and select the one that fits your classroom context.':'Prepare the student materials used in this stage.'}</li>
+      <li>${hasRoutes?'After route selection, the Navigator will show only the materials specific to that route.':'Check the supporting resources only if you need them.'}</li>
+    </ul>
+   </div>
+   <h3>Ready for implementation?</h3>
+   <p style="color:var(--muted)">${hasRoutes?'The materials below are shared across all routes. You only need to download them once.':'You do not need to open every file. Start with the educator material and prepare the student resources listed for this stage.'}</p>
+   ${!hasRoutes?`<div class="hero-actions"><button class="btn btn-primary" onclick="openMaterials()">Go to materials →</button></div>`:""}
+   <div class="keyidea" style="margin-bottom:0"><strong>Remember:</strong> Carry the evidence and output from each stage into the next.</div>
+  </div>
+ </div>
+ ${hasRoutes?`
+ <div class="section-head" style="margin-top:30px"><div><h3>Common materials — before choosing a route</h3><p class="section-copy">These resources are route-neutral and apply whichever implementation route you later select.</p></div></div>
+ <div class="need-box">
+  <div class="need-title">Common materials for this lesson</div>
+  <div class="need-list">
+   ${groups.startHere.length?'<span class="need-chip">👩‍🏫 Educator materials</span>':''}
+   ${groups.students.length?'<span class="need-chip">👥 Common student materials</span>':''}
+   ${groups.extras.length?'<span class="need-chip">💡 Common optional support</span>':''}
+  </div>
+ </div>
+ <div class="resources">
+  ${resourceGroup("Start here",groups.startHere)}
+  ${resourceGroup("Use with students",groups.students)}
+  ${resourceGroupCollapsible("More support resources",groups.extras,false)}
+ </div>
+ <div class="keyidea"><strong>Route selection changes only the route-specific materials.</strong> The common files above will not be repeated after you choose a route.</div>
+ <div class="hero-actions" style="margin-top:20px"><button class="btn btn-primary" onclick="openRoutes()">Compare implementation routes →</button></div>
+ `:""}`;
+}
+function openRoutes(){routeAnswers={device:null,approval:null,preference:null};goRaw("routes");renderRoutes()}
+function projectRecommended(x){return (x.routes||[]).find(r=>r.recommended)}
+function renderRoutes(){
+ let x=currentItem, rec=projectRecommended(x), saved=selectedRoutes[currentPathway+"_"+x.id];
+ $("routes").innerHTML=`
+ ${breadcrumb([{label:"Mapping the Time",action:"go(\'home\')"},{label:DATA[currentPathway].title,action:`openPath(\'${currentPathway}\')`},{label:x.label,action:`openItem(\'${x.id}\')`},{label:"Implementation route"}])}<div class="map-head"><div><span class="eyebrow">${x.label} · Implementation</span><h2 style="margin-top:12px">Choose a route</h2><p class="section-copy">Keep all available routes — but use only one for the class where possible.</p></div><button class="btn btn-ghost btn-small" onclick="openItem('${x.id}')">← Back</button></div>
+ ${rec?`<div class="keyidea"><strong>⭐ Project recommended route:</strong> ${rec.name}. <span style="color:var(--muted)">${rec.status}.</span></div>`:""}
+ <div class="keyidea"><strong>Common materials stay the same.</strong> Choose a route only to access the materials that are specific to that implementation.</div><div class="route-grid">${x.routes.map(r=>routeCard(r,saved)).join("")}</div>
+ <div class="assistant"><h3>Which route best fits my classroom?</h3><p style="color:var(--muted)">Answer three questions about tools and the type of output you want students to verify.</p>
+  <div class="assistant-q"><strong>1. Device / tool access</strong><div class="seg">${segBtns("device",[["digital","Digital tools available"],["limited","Limited / unreliable"],["none","No devices / no suitable tools"]])}</div></div>
+  <div class="assistant-q"><strong>2. School-approved digital environment</strong><div class="seg">${segBtns("approval",[["yes","Approved & pre-tested"],["no","No / not sure"]])}</div></div>
+  <div class="assistant-q"><strong>3. Preference</strong><div class="seg">${segBtns("preference",[["supported","Live AI output"],["adapted","Supplied practice output"]])}</div></div>
+  <div id="routeResult"></div>
+ </div>`;
+}
+function routeCard(r,saved){
+ return `<article class="route-card ${r.recommended?'recommended':''}">
+  <div>${r.recommended?'<span class="badge star">⭐ Project recommended</span>':''}${saved===r.id?'<span class="badge match">✓ Your saved route</span>':''}</div>
+  <h3 style="margin-top:10px">${r.id}. ${r.name}</h3><p>${r.desc}</p><span class="badge">${r.status}</span>
+  <div class="route-actions"><button class="btn btn-secondary btn-small" onclick="chooseRoute('${r.id}')">Use this route</button></div>
+ </article>`;
+}
+function segBtns(key,opts){return opts.map(o=>`<button class="${routeAnswers[key]===o[0]?'active':''}" onclick="setRA('${key}','${o[0]}')">${o[1]}</button>`).join("")}
+function setRA(k,v){routeAnswers[k]=v;renderRoutes();if(routeAnswers.device&&routeAnswers.approval&&routeAnswers.preference)renderRouteResult()}
+function bestRoute(){
+ return currentItem.routes.find(r=>r.id===(routeAnswers.device==="digital"&&routeAnswers.approval==="yes"&&routeAnswers.preference==="supported"?"A":"B"));
+}
+function renderRouteResult(){
+ let b=bestRoute(), rec=projectRecommended(currentItem);
+ let el=document.getElementById("routeResult"); if(!el)return;
+ el.innerHTML=`<div class="result" style="margin-top:18px;padding:20px"><span class="badge match">✨ Best match for your context</span><h3 style="margin-top:10px">${b.id}. ${b.name}</h3><p>${b.desc}</p>${rec&&rec.id!==b.id?`<p style="font-size:13px;color:var(--muted)">The project recommendation remains <strong>${rec.name}</strong>; this context match reflects the access/approval information you entered.</p>`:""}<button class="btn btn-primary btn-small" onclick="chooseRoute('${b.id}')">Use this route →</button></div>`;
+}
+function chooseRoute(id){selectedRoutes[currentPathway+"_"+currentItem.id]=id;openMaterials()}
+function openMaterials(){goRaw("materials");renderMaterials()}
+const RESOURCE_META = {};
+
+function resourceMeta(r){
+ const details={teacher:["Prepare and facilitate this stage.","Teaching sequence"],student:["Use during the activity to record evidence or build the stage output.","Student work"],route:["Use with the selected implementation route.","Practice and verification"],support:["Use for preparation, modelling or facilitation as needed.","Educator support"]};
+ const [desc,role]=details[r[2]];return {desc,role};
+}
+function resourceCard(r){
+ const m=resourceMeta(r);
+ return `<div class="res"><div class="resbody"><div class="resname">${r[0]}</div><div class="resdesc">${m.desc}</div><div class="resmeta"><span class="restype">${typeLabel(r[2])}</span><span class="resrole">Role: ${m.role}</span></div></div><a class="btn btn-secondary btn-small" href="${encodeURI(r[1])}" target="_blank" rel="noopener">Open</a></div>`;
+}
+function typeLabel(t){return t==="teacher"?"Teacher-facing":t==="student"?"Student material":t==="route"?"Selected route":"Support / optional"}
+function resourceGroup(title,arr){
+ if(!arr||!arr.length)return "";
+ return `<div class="resgroup"><div class="reshead"><span>${title}</span><span>${arr.length}</span></div><div class="resitems">${arr.map(resourceCard).join("")}</div></div>`;
+}
+function renderMaterials(){
+ let x=currentItem, key=currentPathway+"_"+x.id, routeId=selectedRoutes[key], r=x.routes?.find(a=>a.id===routeId), groups=groupedResources(x,routeId);
+ if(x.routes?.length){
+   if(!r){openRoutes();return;}
+   const selected=x.resources?.[routeId]||[];
+   $("materials").innerHTML=`
+   ${breadcrumb([
+     {label:"Mapping the Time",action:"go('home')"},
+     {label:DATA[currentPathway].title,action:`openPath('${currentPathway}')`},
+     {label:x.label,action:`openItem('${x.id}')`},
+     {label:r.name,action:"openRoutes()"},
+     {label:"Route materials"}
+   ])}
+   <div class="map-head"><div><span class="eyebrow">${x.label} · ${r.name}</span><h2 style="margin-top:12px">Route-specific materials</h2><p class="section-copy">These are the materials that change because you selected <strong>${r.name}</strong>.</p></div><button class="btn btn-ghost btn-small" onclick="openRoutes()">← Back to routes</button></div>
+   <div class="keyidea"><strong>Common materials are not repeated here.</strong> The educator material and student files remain available on the ${x.label} page.</div>
+   <div class="need-box"><div class="need-title">What changes for this route?</div><div class="need-list">${selected.length?'<span class="need-chip">🛠 Route-specific materials</span>':'<span class="need-chip">Open your school-approved tool and use the prompt in the common student materials</span>'}</div></div>
+   <div class="resources">${resourceGroup("Selected route materials",selected)}</div>
+   <div class="hero-actions" style="margin-top:22px"><button class="btn btn-secondary" onclick="openItem('${x.id}')">Back to common materials</button><button class="btn btn-ghost" onclick="openRoutes()">Change route</button><button class="btn btn-primary" onclick="nextItem()">Continue to next step →</button></div>`;
+   return;
+ }
+ $("materials").innerHTML=`
+ ${breadcrumb([
+   {label:"Mapping the Time",action:"go('home')"},
+   {label:DATA[currentPathway].title,action:`openPath('${currentPathway}')`},
+   {label:x.label,action:`openItem('${x.id}')`},
+   {label:"Materials"}
+ ])}
+ <div class="map-head"><div><span class="eyebrow">${x.label} · Materials</span><h2 style="margin-top:12px">${x.title}</h2><p class="section-copy">Open the materials for this stage.</p></div><button class="btn btn-ghost btn-small" onclick="openItem('${x.id}')">← Back</button></div>
+ <div class="need-box">
+  <div class="need-title">What do I need for this lesson?</div>
+  <div class="need-list">
+   ${groups.startHere.length?'<span class="need-chip">👩‍🏫 Teacher Guide</span>':''}
+   ${groups.students.length?'<span class="need-chip">👥 Student activity materials</span>':''}
+   ${groups.extras.length?'<span class="need-chip">💡 Optional support if needed</span>':''}
+  </div>
+ </div>
+ <div class="materials-intro">
+  <div class="material-mini"><strong>Start with the guide</strong><p>Use the guide or facilitator slides for the activity sequence.</p></div>
+  <div class="material-mini"><strong>Avoid opening everything</strong><p>Use student resources for the activity and keep additional support optional.</p></div>
+ </div>
+ <div style="margin:4px 0 10px;color:var(--muted);font-size:13px"><strong style="color:var(--brand-slate)">Each resource includes:</strong> what it is, when to use it, and its role in the lesson.</div>
+ <div class="resources">
+  ${resourceGroup("Start here",groups.startHere)}
+  ${resourceGroup("Use with students",groups.students)}
+  ${resourceGroupCollapsible("More support resources",groups.extras,false)}
+ </div>
+ <div class="hero-actions" style="margin-top:22px"><button class="btn btn-secondary" onclick="openItem('${x.id}')">Back to ${x.label}</button><button class="btn btn-primary" onclick="nextItem()">Continue to next step →</button></div>`;
+}
+function nextItem(){
+ let items=DATA[currentPathway].items.filter(x=>currentItem.optional?x.optional:!x.optional), i=items.findIndex(x=>x.id===currentItem.id);
+ if(i>=0 && i<items.length-1){openItem(items[i+1].id)}else{openPath(currentPathway)}
+}
+renderHome();
+</script>
+</body>
+</html>
