@@ -73,7 +73,7 @@ h3{color:var(--brand-slate);margin:0 0 8px}
 .jstep .ico{font-size:24px}.jstep strong{display:block;margin:10px 0 4px;color:var(--navy)}
 .jstep p{margin:0;color:var(--muted);font-size:13px}
 .keyidea{background:linear-gradient(135deg,var(--brand-blue-soft),#FFF7F7);border:1px solid var(--line);border-radius:22px;padding:20px 22px;margin:26px 0;font-weight:750}
-.reflection-callout{background:#edf7ef;border-color:#a9cbb1}.reflection-callout p{margin:6px 0}.reflection-callout a,.reflection-links a{color:inherit;text-decoration:underline}
+.reflection-callout{background:#edf7ef;border-color:#a9cbb1}.reflection-callout p{margin:6px 0}.reflection-callout a{color:inherit;text-decoration:underline}
 .cards-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .path-card{background:#fff;border:1px solid var(--line);border-radius:28px;padding:24px;box-shadow:0 10px 28px rgba(18,59,99,.07);position:relative;overflow:hidden}
 .path-card:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--brand-blue),var(--brand-accent))}
@@ -319,7 +319,8 @@ function renderDiscover(){
  $("discover").innerHTML=`
  <div class="section-head"><div><h2>What happens in this project?</h2><p class="section-copy">Students analyse how travel time shapes their experience of place and turn verified data into a story they can defend.</p></div></div>
  <div class="journey">${steps.map(x=>`<article class="jstep"><div class="ico">${x[0]}</div><strong>${x[1]}</strong><p>${x[2]}</p></article>`).join("")}</div>
- <div class="keyidea"><strong>Key idea:</strong> Students calculate first and verify every AI output against their own evidence. Use only anonymised or fictional data in GenAI tools. At key stages you choose, invite students to use the Reflection Tool. <span class="reflection-links"><a href="https://gensteamers.learnovatecentre.org/educator/login" target="_blank" rel="noopener noreferrer">Educator login</a> · <a href="https://gensteamers.learnovatecentre.org/login" target="_blank" rel="noopener noreferrer">Student login</a></span></div>
+ <div class="keyidea reflection-callout"><strong>Your students’ reflections matter!</strong><p>At key stages you choose, invite students to use the Reflection Tool.</p><a href="https://gensteamers.learnovatecentre.org/educator/login" target="_blank" rel="noopener noreferrer">Educator login</a> · <a href="https://gensteamers.learnovatecentre.org/login" target="_blank" rel="noopener noreferrer">Student login</a><p><a href="resources/reflection-tool-guide.pdf" target="_blank" rel="noopener noreferrer">Reflection Tool guide (PDF)</a></p></div>
+ <div class="keyidea"><strong>Key idea:</strong> Students calculate first and verify every AI output against their own evidence. Use only anonymised or fictional data in GenAI tools.</div>
  <div class="hero-actions"><button class="btn btn-primary" onclick="go('pathways')">See how the project is organised →</button><a class="btn btn-secondary" href="resources/MappingTime_Project_Overview.docx" target="_blank" rel="noopener">Open full Project Overview</a></div>`;
 }
 function miniMap(path){
